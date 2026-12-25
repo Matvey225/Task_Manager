@@ -1,9 +1,11 @@
 package com.example.taskmanager
 
+import android.R
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -22,6 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -94,7 +98,7 @@ fun TaskScreen(
 
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp)
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp)
     ) {
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -108,7 +112,7 @@ fun TaskScreen(
             onValueChange = { taskText = it },
             placeholder = { Text("Что нужно сделать?") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Text
             )
@@ -131,43 +135,52 @@ fun TaskScreen(
         Text(text = "Список дел",
             style = MaterialTheme.typography.titleLarge)
 
-        if (viewModel.tasks.isEmpty()){
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 2.dp
+        ) {
+            if (viewModel.tasks.isEmpty()){
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Здест пока ничего нет",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Здест пока ничего нет",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
 
-                    Text(
-                        text = "Добавь первую задачу",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                        Text(
+                            text = "Добавь первую задачу",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f)
-            ) {
-                items(
-                    items = viewModel.tasks,
-                    key = { task -> task.id}
-                ) { task ->
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    items(
+                        items = viewModel.tasks,
+                        key = { task -> task.id}
+                    ) { task ->
 
-                    TaskItem(
-                        task = task,
-                        onCheckedChange = { viewModel.toggleTask(task.id) },
-                        onDelete = { viewModel.deleteTask(task.id)}
-                    )
-                    HorizontalDivider()
+                        TaskItem(
+                            task = task,
+                            onCheckedChange = { viewModel.toggleTask(task.id) },
+                            onDelete = { viewModel.deleteTask(task.id)}
+                        )
+                        HorizontalDivider()
+                    }
                 }
             }
         }
